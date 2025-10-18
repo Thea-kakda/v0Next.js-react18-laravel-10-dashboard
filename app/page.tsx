@@ -1,8 +1,133 @@
+"use client"
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { ArrowUp, ArrowDown, Users, ShoppingCart, DollarSign, TrendingUp } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import {
+  ArrowUp,
+  ArrowDown,
+  Users,
+  ShoppingCart,
+  DollarSign,
+  TrendingUp,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react"
 import { StatusBadge } from "@/components/status-badge"
+import { useState } from "react"
+
+// Mock data for deals with pagination
+const dealsData = [
+  {
+    id: 1,
+    product: "Apple Watch",
+    image: "/apple-watch-lifestyle.png",
+    location: "6096 Marjolaine Landing",
+    date: "12.09.2019 - 12:53 PM",
+    piece: 423,
+    amount: 34295,
+    status: "complete",
+  },
+  {
+    id: 2,
+    product: "iPhone 15 Pro",
+    image: "/modern-smartphone.png",
+    location: "2456 Esmeralda Parkway",
+    date: "15.09.2019 - 03:21 PM",
+    piece: 156,
+    amount: 156000,
+    status: "processing",
+  },
+  {
+    id: 3,
+    product: "MacBook Pro",
+    image: "/silver-macbook-on-desk.png",
+    location: "8923 Keebler Junction",
+    date: "18.09.2019 - 09:15 AM",
+    piece: 89,
+    amount: 178000,
+    status: "complete",
+  },
+  {
+    id: 4,
+    product: "AirPods Pro",
+    image: "/wireless-earbuds.png",
+    location: "1234 Tech Avenue",
+    date: "20.09.2019 - 11:45 AM",
+    piece: 567,
+    amount: 141750,
+    status: "pending",
+  },
+  {
+    id: 5,
+    product: "iPad Air",
+    image: "/ipad-on-desk.png",
+    location: "5678 Innovation Street",
+    date: "22.09.2019 - 02:30 PM",
+    piece: 234,
+    amount: 140400,
+    status: "complete",
+  },
+  {
+    id: 6,
+    product: "Magic Keyboard",
+    image: "/mechanical-keyboard.png",
+    location: "9012 Silicon Road",
+    date: "25.09.2019 - 04:15 PM",
+    piece: 345,
+    amount: 103500,
+    status: "rejected",
+  },
+  {
+    id: 7,
+    product: "Apple Pencil",
+    image: "/single-wooden-pencil.png",
+    location: "3456 Creative Lane",
+    date: "28.09.2019 - 10:00 AM",
+    piece: 678,
+    amount: 88140,
+    status: "complete",
+  },
+  {
+    id: 8,
+    product: "HomePod Mini",
+    image: "/homepod.jpg",
+    location: "7890 Sound Boulevard",
+    date: "01.10.2019 - 01:20 PM",
+    piece: 123,
+    amount: 12300,
+    status: "processing",
+  },
+  {
+    id: 9,
+    product: "AirTag 4-Pack",
+    image: "/apple-airtag.png",
+    location: "2345 Tracker Way",
+    date: "05.10.2019 - 03:45 PM",
+    piece: 890,
+    amount: 88110,
+    status: "complete",
+  },
+  {
+    id: 10,
+    product: "Mac Studio",
+    image: "/mac-studio.jpg",
+    location: "6789 Performance Drive",
+    date: "08.10.2019 - 09:30 AM",
+    piece: 45,
+    amount: 89955,
+    status: "pending",
+  },
+]
 
 export default function DashboardPage() {
+  const [currentPage, setCurrentPage] = useState(1)
+  const itemsPerPage = 5
+  const totalPages = Math.ceil(dealsData.length / itemsPerPage)
+
+  const startIndex = (currentPage - 1) * itemsPerPage
+  const endIndex = startIndex + itemsPerPage
+  const currentDeals = dealsData.slice(startIndex, endIndex)
+
   return (
     <div className="space-y-6">
       <div>
@@ -128,21 +253,71 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                <tr>
-                  <td className="py-4 flex items-center gap-3">
-                    <img src="/apple-watch-lifestyle.png" alt="Apple Watch" className="h-10 w-10 rounded" />
-                    <span className="text-sm font-medium">Apple Watch</span>
-                  </td>
-                  <td className="py-4 text-sm text-muted-foreground">6096 Marjolaine Landing</td>
-                  <td className="py-4 text-sm text-muted-foreground">12.09.2019 - 12:53 PM</td>
-                  <td className="py-4 text-sm text-muted-foreground">423</td>
-                  <td className="py-4 text-sm font-medium">$34,295</td>
-                  <td className="py-4">
-                    <StatusBadge status="complete">Delivered</StatusBadge>
-                  </td>
-                </tr>
+                {currentDeals.map((deal) => (
+                  <tr key={deal.id}>
+                    <td className="py-4 flex items-center gap-3">
+                      <img
+                        src={deal.image || "/placeholder.svg"}
+                        alt={deal.product}
+                        className="h-10 w-10 rounded object-cover"
+                      />
+                      <span className="text-sm font-medium">{deal.product}</span>
+                    </td>
+                    <td className="py-4 text-sm text-muted-foreground">{deal.location}</td>
+                    <td className="py-4 text-sm text-muted-foreground">{deal.date}</td>
+                    <td className="py-4 text-sm text-muted-foreground">{deal.piece}</td>
+                    <td className="py-4 text-sm font-medium">${deal.amount.toLocaleString()}</td>
+                    <td className="py-4">
+                      <StatusBadge status={deal.status}>
+                        {deal.status === "complete" && "Delivered"}
+                        {deal.status === "processing" && "Processing"}
+                        {deal.status === "pending" && "Pending"}
+                        {deal.status === "rejected" && "Rejected"}
+                      </StatusBadge>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
+          </div>
+
+          <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
+            <p className="text-sm text-muted-foreground">
+              Showing {startIndex + 1} to {Math.min(endIndex, dealsData.length)} of {dealsData.length} entries
+            </p>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Previous
+              </Button>
+              <div className="flex items-center gap-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <Button
+                    key={page}
+                    variant={currentPage === page ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setCurrentPage(page)}
+                    className="w-8 h-8 p-0"
+                  >
+                    {page}
+                  </Button>
+                ))}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                disabled={currentPage === totalPages}
+              >
+                Next
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
