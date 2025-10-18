@@ -6,6 +6,15 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import {
   Search,
   Edit,
   Trash2,
@@ -137,6 +146,8 @@ export default function ProductStockPage() {
   const [filterCategory, setFilterCategory] = useState<string | null>(null)
   const [filterStock, setFilterStock] = useState<"all" | "low" | "out">("all")
   const [currentPage, setCurrentPage] = useState(1)
+  const [editingProduct, setEditingProduct] = useState<(typeof allStockData)[0] | null>(null)
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const { toast } = useToast()
   const itemsPerPage = 8
 
@@ -161,6 +172,23 @@ export default function ProductStockPage() {
   const totalValue = stockData.reduce((sum, item) => sum + item.price * item.piece, 0)
   const lowStockCount = stockData.filter((p) => p.piece > 0 && p.piece <= p.lowStockThreshold).length
   const outOfStockCount = stockData.filter((p) => p.piece === 0).length
+
+  const handleEdit = (product: (typeof allStockData)[0]) => {
+    setEditingProduct({ ...product })
+    setIsEditDialogOpen(true)
+  }
+
+  const handleSaveEdit = () => {
+    if (editingProduct) {
+      setStockData(stockData.map((item) => (item.id === editingProduct.id ? editingProduct : item)))
+      toast({
+        title: "Product updated",
+        description: `${editingProduct.name} has been updated successfully.`,
+      })
+      setIsEditDialogOpen(false)
+      setEditingProduct(null)
+    }
+  }
 
   const handleDelete = (id: number, name: string) => {
     setStockData(stockData.filter((item) => item.id !== id))
@@ -368,7 +396,12 @@ export default function ProductStockPage() {
                       </td>
                       <td className="py-4">
                         <div className="flex gap-2">
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:text-primary/80">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-primary hover:text-primary/80"
+                            onClick={() => handleEdit(product)}
+                          >
                             <Edit className="h-4 w-4" />
                           </Button>
                           <Button
@@ -441,6 +474,90 @@ export default function ProductStockPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Edit Product Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>Edit Product</DialogTitle>
+            <DialogDescription>Update product information and stock levels.</DialogDescription>
+          </DialogHeader>
+          {editingProduct && (
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="name">Product Name</Label>
+                <Input
+                  id="name"
+                  value={editingProduct.name}
+                  onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="sku">SKU</Label>
+                  <Input
+                    id="sku"
+                    value={editingProduct.sku}
+                    onChange={(e) => setEditingProduct({ ...editingProduct, sku: e.target.value })}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="category">Category</Label>
+                  <select
+                    id="category"
+                    value={editingProduct.category}
+                    onChange={(e) => setEditingProduct({ ...editingProduct, category: e.target.value })}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  >
+                    <option value="Electronics">Electronics</option>
+                    <option value="Fashion">Fashion</option>
+                    <option value="Furniture">Furniture</option>
+                    <option value="Digital Product">Digital Product</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="price">Price ($)</Label>
+                  <Input
+                    id="price"
+                    type="number"
+                    step="0.01"
+                    value={editingProduct.price}
+                    onChange={(e) => setEditingProduct({ ...editingProduct, price: Number.parseFloat(e.target.value) })}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="stock">Stock Quantity</Label>
+                  <Input
+                    id="stock"
+                    type="number"
+                    value={editingProduct.piece}
+                    onChange={(e) => setEditingProduct({ ...editingProduct, piece: Number.parseInt(e.target.value) })}
+                  />
+                </div>
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="threshold">Low Stock Threshold</Label>
+                <Input
+                  id="threshold"
+                  type="number"
+                  value={editingProduct.lowStockThreshold}
+                  onChange={(e) =>
+                    setEditingProduct({ ...editingProduct, lowStockThreshold: Number.parseInt(e.target.value) })
+                  }
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleSaveEdit}>Save Changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

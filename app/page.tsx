@@ -14,6 +14,8 @@ import {
 } from "lucide-react"
 import { StatusBadge } from "@/components/status-badge"
 import { useState } from "react"
+import { Line, LineChart, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContainer } from "recharts"
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 
 // Mock data for deals with pagination
 const dealsData = [
@@ -119,6 +121,19 @@ const dealsData = [
   },
 ]
 
+const salesData = [
+  { month: "Jan", sales: 45000, orders: 320 },
+  { month: "Feb", sales: 52000, orders: 380 },
+  { month: "Mar", sales: 48000, orders: 350 },
+  { month: "Apr", sales: 61000, orders: 420 },
+  { month: "May", sales: 55000, orders: 390 },
+  { month: "Jun", sales: 67000, orders: 450 },
+  { month: "Jul", sales: 72000, orders: 480 },
+  { month: "Aug", sales: 68000, orders: 460 },
+  { month: "Sep", sales: 78000, orders: 510 },
+  { month: "Oct", sales: 89000, orders: 580 },
+]
+
 export default function DashboardPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 5
@@ -218,12 +233,45 @@ export default function DashboardPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="h-80 flex items-center justify-center text-muted-foreground">
-            <div className="text-center">
-              <TrendingUp className="h-16 w-16 mx-auto mb-4 text-primary" />
-              <p>Sales chart visualization would go here</p>
-            </div>
-          </div>
+          <ChartContainer
+            config={{
+              sales: {
+                label: "Sales ($)",
+                color: "hsl(var(--primary))",
+              },
+              orders: {
+                label: "Orders",
+                color: "hsl(var(--chart-2))",
+              },
+            }}
+            className="h-80"
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={salesData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                <XAxis dataKey="month" className="text-xs" />
+                <YAxis className="text-xs" />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Legend />
+                <Line
+                  type="monotone"
+                  dataKey="sales"
+                  stroke="var(--color-sales)"
+                  strokeWidth={2}
+                  dot={{ r: 4 }}
+                  activeDot={{ r: 6 }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="orders"
+                  stroke="var(--color-orders)"
+                  strokeWidth={2}
+                  dot={{ r: 4 }}
+                  activeDot={{ r: 6 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </ChartContainer>
         </CardContent>
       </Card>
 

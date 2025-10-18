@@ -1,6 +1,9 @@
+"use client"
+
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Printer, Send } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
 
 const invoiceItems = [
   { serial: 1, description: "Children Toy", quantity: 5, baseCost: "$20", totalCost: "$84" },
@@ -10,12 +13,22 @@ const invoiceItems = [
 ]
 
 export default function InvoicePage() {
+  const { toast } = useToast()
+
+  const handlePrint = () => {
+    window.print()
+    toast({
+      title: "Printing invoice",
+      description: "Opening print dialog...",
+    })
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold text-foreground">Invoice</h1>
-        <div className="flex gap-2">
-          <Button variant="outline" className="gap-2 bg-transparent">
+        <div className="flex gap-2 print:hidden">
+          <Button variant="outline" className="gap-2 bg-transparent" onClick={handlePrint}>
             <Printer className="h-4 w-4" />
             Print
           </Button>

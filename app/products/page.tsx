@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Star, Heart, ShoppingCart, ChevronLeft, ChevronRight, Search, Filter } from "lucide-react"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 const allProducts = [
   {
@@ -129,12 +129,44 @@ const allProducts = [
   },
 ]
 
+const carouselSlides = [
+  {
+    id: 1,
+    title: "Enjoy free home delivery in this summer",
+    subtitle: "September 12-22",
+    description: "Designer Furniture - Upto 40% Off. Exclusive Offer.",
+    buttonText: "Get Started",
+  },
+  {
+    id: 2,
+    title: "New Electronics Collection",
+    subtitle: "Limited Time Offer",
+    description: "Premium Gadgets - Save up to 50%. Shop Now!",
+    buttonText: "Shop Now",
+  },
+  {
+    id: 3,
+    title: "Fashion Week Special",
+    subtitle: "March 20-30",
+    description: "Trendy Apparel - Flat 35% Off. Don't Miss Out!",
+    buttonText: "Explore",
+  },
+]
+
 export default function ProductsPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("All")
   const [priceRange, setPriceRange] = useState("All")
   const [currentPage, setCurrentPage] = useState(1)
+  const [currentSlide, setCurrentSlide] = useState(0)
   const itemsPerPage = 6
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % carouselSlides.length)
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [])
 
   const filteredProducts = allProducts.filter((product) => {
     const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -156,6 +188,14 @@ export default function ProductsPage() {
 
   const categories = ["All", "Electronics", "Fashion", "Furniture"]
 
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % carouselSlides.length)
+  }
+
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev - 1 + carouselSlides.length) % carouselSlides.length)
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -163,21 +203,50 @@ export default function ProductsPage() {
         <Button className="bg-primary hover:bg-primary/90">Add Product</Button>
       </div>
 
-      {/* Featured Banner */}
-      <Card className="bg-primary text-primary-foreground border-0 overflow-hidden">
+      <Card className="bg-primary text-primary-foreground border-0 overflow-hidden relative">
         <CardContent className="p-8">
           <div className="flex items-center justify-between">
             <div className="max-w-md">
-              <p className="text-sm mb-2">September 12-22</p>
-              <h2 className="text-3xl font-bold mb-4">Enjoy free home delivery in this summer</h2>
-              <p className="mb-6">Designer Furniture - Upto 40% Off. Exclusive Offer.</p>
+              <p className="text-sm mb-2">{carouselSlides[currentSlide].subtitle}</p>
+              <h2 className="text-3xl font-bold mb-4">{carouselSlides[currentSlide].title}</h2>
+              <p className="mb-6">{carouselSlides[currentSlide].description}</p>
               <Button variant="secondary" className="bg-white text-primary hover:bg-white/90">
-                Get Started
+                {carouselSlides[currentSlide].buttonText}
               </Button>
             </div>
             <div className="hidden lg:block">
               <div className="h-48 w-48 rounded-full bg-primary-foreground/10" />
             </div>
+          </div>
+
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={prevSlide}
+              className="h-8 w-8 rounded-full bg-white/20 hover:bg-white/30 text-white"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <div className="flex gap-2">
+              {carouselSlides.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setCurrentSlide(index)}
+                  className={`h-2 rounded-full transition-all ${
+                    index === currentSlide ? "w-8 bg-white" : "w-2 bg-white/50"
+                  }`}
+                />
+              ))}
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={nextSlide}
+              className="h-8 w-8 rounded-full bg-white/20 hover:bg-white/30 text-white"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -234,7 +303,6 @@ export default function ProductsPage() {
         </CardContent>
       </Card>
 
-      {/* Products Grid */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {currentProducts.map((product) => (
           <Card key={product.id} className="bg-card border-border group overflow-hidden">

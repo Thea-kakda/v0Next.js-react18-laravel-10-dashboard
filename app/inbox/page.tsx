@@ -129,7 +129,28 @@ export default function InboxPage() {
   const { toast } = useToast()
   const itemsPerPage = 10
 
-  const filteredEmails = emails.filter((email) => {
+  const getFilteredEmailsByTab = () => {
+    switch (activeTab) {
+      case "starred":
+        return emails.filter((e) => e.starred)
+      case "sent":
+        return [] // Placeholder for sent emails
+      case "draft":
+        return [] // Placeholder for draft emails
+      case "spam":
+        return [] // Placeholder for spam emails
+      case "important":
+        return emails.filter((e) => e.label === "Work")
+      case "bin":
+        return [] // Placeholder for deleted emails
+      default:
+        return emails
+    }
+  }
+
+  const tabEmails = getFilteredEmailsByTab()
+
+  const filteredEmails = tabEmails.filter((email) => {
     const matchesSearch =
       email.sender.toLowerCase().includes(searchQuery.toLowerCase()) ||
       email.subject.toLowerCase().includes(searchQuery.toLowerCase())
@@ -209,38 +230,95 @@ export default function InboxPage() {
                   "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
                   activeTab === "inbox" ? "bg-primary text-primary-foreground" : "hover:bg-muted",
                 )}
-                onClick={() => setActiveTab("inbox")}
+                onClick={() => {
+                  setActiveTab("inbox")
+                  setCurrentPage(1)
+                }}
               >
                 <InboxIcon className="h-4 w-4" />
                 <span>Inbox</span>
                 <span className="ml-auto text-xs">{emails.filter((e) => !e.read).length}</span>
               </button>
-              <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted transition-colors">
+              <button
+                className={cn(
+                  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                  activeTab === "starred" ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                )}
+                onClick={() => {
+                  setActiveTab("starred")
+                  setCurrentPage(1)
+                }}
+              >
                 <Star className="h-4 w-4" />
                 <span>Starred</span>
                 <span className="ml-auto text-xs">{emails.filter((e) => e.starred).length}</span>
               </button>
-              <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted transition-colors">
+              <button
+                className={cn(
+                  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                  activeTab === "sent" ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                )}
+                onClick={() => {
+                  setActiveTab("sent")
+                  setCurrentPage(1)
+                }}
+              >
                 <Send className="h-4 w-4" />
                 <span>Sent</span>
                 <span className="ml-auto text-xs">24932</span>
               </button>
-              <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted transition-colors">
+              <button
+                className={cn(
+                  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                  activeTab === "draft" ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                )}
+                onClick={() => {
+                  setActiveTab("draft")
+                  setCurrentPage(1)
+                }}
+              >
                 <FileText className="h-4 w-4" />
                 <span>Draft</span>
                 <span className="ml-auto text-xs">9</span>
               </button>
-              <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted transition-colors">
+              <button
+                className={cn(
+                  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                  activeTab === "spam" ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                )}
+                onClick={() => {
+                  setActiveTab("spam")
+                  setCurrentPage(1)
+                }}
+              >
                 <AlertCircle className="h-4 w-4" />
                 <span>Spam</span>
                 <span className="ml-auto text-xs">14</span>
               </button>
-              <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted transition-colors">
+              <button
+                className={cn(
+                  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                  activeTab === "important" ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                )}
+                onClick={() => {
+                  setActiveTab("important")
+                  setCurrentPage(1)
+                }}
+              >
                 <Archive className="h-4 w-4" />
                 <span>Important</span>
-                <span className="ml-auto text-xs">18</span>
+                <span className="ml-auto text-xs">{emails.filter((e) => e.label === "Work").length}</span>
               </button>
-              <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted transition-colors">
+              <button
+                className={cn(
+                  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                  activeTab === "bin" ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                )}
+                onClick={() => {
+                  setActiveTab("bin")
+                  setCurrentPage(1)
+                }}
+              >
                 <Trash2 className="h-4 w-4" />
                 <span>Bin</span>
                 <span className="ml-auto text-xs">9</span>
