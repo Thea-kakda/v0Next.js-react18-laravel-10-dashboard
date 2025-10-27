@@ -3,8 +3,19 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Star, Heart, ShoppingCart, ChevronLeft, ChevronRight, Search, Filter } from "lucide-react"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Star, Heart, ShoppingCart, ChevronLeft, ChevronRight, Search, Filter, Plus } from "lucide-react"
 import { useState, useEffect } from "react"
+import { useToast } from "@/hooks/use-toast"
 
 const allProducts = [
   {
@@ -159,6 +170,17 @@ export default function ProductsPage() {
   const [priceRange, setPriceRange] = useState("All")
   const [currentPage, setCurrentPage] = useState(1)
   const [currentSlide, setCurrentSlide] = useState(0)
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+  const [newProduct, setNewProduct] = useState({
+    name: "",
+    description: "",
+    price: "",
+    stock: "",
+    category: "Electronics",
+    image: "",
+    orderTime: new Date().toISOString().slice(0, 16),
+  })
+  const { toast } = useToast()
   const itemsPerPage = 6
 
   useEffect(() => {
@@ -196,11 +218,151 @@ export default function ProductsPage() {
     setCurrentSlide((prev) => (prev - 1 + carouselSlides.length) % carouselSlides.length)
   }
 
+  const handleAddProduct = () => {
+    if (!newProduct.name || !newProduct.price || !newProduct.stock) {
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      })
+      return
+    }
+
+    toast({
+      title: "Success",
+      description: `Product "${newProduct.name}" has been added successfully`,
+    })
+
+    setIsAddDialogOpen(false)
+    setNewProduct({
+      name: "",
+      description: "",
+      price: "",
+      stock: "",
+      category: "Electronics",
+      image: "",
+      orderTime: new Date().toISOString().slice(0, 16),
+    })
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold text-foreground">Products</h1>
-        <Button className="bg-primary hover:bg-primary/90">Add Product</Button>
+        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-primary hover:bg-primary/90">
+              <Plus className="h-4 w-4 mr-2" />
+              Add Product
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Add New Product</DialogTitle>
+              <DialogDescription>Fill in the details to add a new product to your inventory</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name">
+                    Product Name <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="name"
+                    placeholder="Enter product name"
+                    value={newProduct.name}
+                    onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="category">Category</Label>
+                  <select
+                    id="category"
+                    value={newProduct.category}
+                    onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}
+                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                  >
+                    <option value="Electronics">Electronics</option>
+                    <option value="Fashion">Fashion</option>
+                    <option value="Furniture">Furniture</option>
+                    <option value="Home & Garden">Home & Garden</option>
+                    <option value="Sports">Sports</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  placeholder="Enter product description"
+                  value={newProduct.description}
+                  onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })}
+                  rows={3}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="price">
+                    Price ($) <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="price"
+                    type="number"
+                    placeholder="0.00"
+                    step="0.01"
+                    min="0"
+                    value={newProduct.price}
+                    onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="stock">
+                    Stock Quantity <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="stock"
+                    type="number"
+                    placeholder="0"
+                    min="0"
+                    value={newProduct.stock}
+                    onChange={(e) => setNewProduct({ ...newProduct, stock: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="orderTime">Order Time</Label>
+                <Input
+                  id="orderTime"
+                  type="datetime-local"
+                  value={newProduct.orderTime}
+                  onChange={(e) => setNewProduct({ ...newProduct, orderTime: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="image">Image URL</Label>
+                <Input
+                  id="image"
+                  placeholder="Enter image URL or path"
+                  value={newProduct.image}
+                  onChange={(e) => setNewProduct({ ...newProduct, image: e.target.value })}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Enter the URL or path to the product image (e.g., /product-image.png)
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-3">
+              <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleAddProduct}>Add Product</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <Card className="bg-primary text-primary-foreground border-0 overflow-hidden relative">
